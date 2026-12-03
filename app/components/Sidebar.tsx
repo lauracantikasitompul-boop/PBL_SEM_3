@@ -18,15 +18,18 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="flex w-72 flex-col bg-gray-600/50 backdrop-blur-md">
-      {/* Logo MAPENA + garis putih di bawahnya */}
-      <div className="flex justify-center border-b border-white py-4">
-        <Image
-          src="/logo-mapena.png"
-          alt="Logo MAPENA"
-          width={110}
-          height={110}
-        />
+    // bg-[#1e2a78] = warna navy
+    <aside className="flex w-72 shrink-0 flex-col bg-[#1e2a78]">
+      {/* Logo di dalam kotak putih supaya terlihat di atas latar navy */}
+      <div className="flex justify-center border-b border-white/30 py-4">
+        <div className="rounded-2xl bg-white p-3">
+          <Image
+            src="/logo-mapena.png"
+            alt="Logo MAPENA"
+            width={110}
+            height={95}
+          />
+        </div>
       </div>
 
       {/* Daftar menu: map() = ulangi untuk tiap item di array */}
@@ -37,10 +40,10 @@ export default function Sidebar() {
             <Link
               key={item.href} // key wajib saat membuat list di React
               href={item.href}
-              // Menu aktif: latar terang + teks gelap. Lainnya: teks putih
-              className={`block px-6 py-3 text-center text-lg ${
+              // Menu aktif: latar putih + teks navy. Lainnya: teks putih
+              className={`block px-6 py-3 text-left text-lg ${
                 aktif
-                  ? "bg-gray-200/90 text-black"
+                  ? "bg-white text-[#1e2a78]"
                   : "text-white hover:bg-white/10"
               }`}
             >
@@ -50,11 +53,11 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Tombol Logout di bawah, garis putih di atasnya */}
-      <div className="border-t border-white py-4 text-center">
+      {/* Tombol Logout di bawah, garis putih tipis di atasnya */}
+      <div className="border-t border-white/30 py-4 text-center">
         <Link
           href="/login" // logout = kembali ke halaman Login
-          className="rounded-xl bg-gray-200 px-8 py-1.5 text-lg text-black hover:bg-white"
+          className="rounded-xl bg-white px-8 py-1.5 text-lg text-[#1e2a78] hover:bg-gray-200"
         >
           Logout
         </Link>

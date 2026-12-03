@@ -1,18 +1,15 @@
 import TopBar from "../../components/TopBar";
-import KategoriGrid from "../../components/KategoriGrid";
+import PenjelajahBerkas from "../../components/penjelajahberkas";
+import { dataJenis } from "../../lib/Kategori";
 
-// Data kategori SEMENTARA (contoh). Ganti sesuai Figma.
-const kategori = [
-  { nama: "Akademik", jumlah: 3 },
-  { nama: "Kepegawaian", jumlah: 4 },
-  { nama: "Keuangan", jumlah: 3 },
-];
+const jenis = "kebijakan-eksternal"; // sama dengan nama folder ini
 
-export default function PedomanInternalPage() {
+export default function KebijakanEksternalPage() {
+  const info = dataJenis[jenis];
   return (
-    <main className="flex-1 p-4">
-      <TopBar judul="Pedoman Internal" kembaliKe="/dashboard" />
-      <KategoriGrid data={kategori} />
+    <main className="min-w-0 flex-1 p-4">
+      <TopBar judul={info.judul} kembaliKe="/dashboard" />
+      <PenjelajahBerkas kunci={jenis} judul={info.judul} awal={info.kategori} />
     </main>
   );
 }

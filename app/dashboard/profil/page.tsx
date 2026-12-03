@@ -66,7 +66,7 @@ export default function ProfilPage() {
       {/* Tombol kembali di halaman ini mengarah ke Dashboard */}
       <TopBar judul="Profil" kembaliKe="/dashboard" />
 
-      <section className="mx-auto mt-6 max-w-md rounded-3xl bg-white/60 p-6 backdrop-blur-sm">
+      <section className="mx-auto mt-6 max-w-md rounded-3xl border border-gray-200 bg-white shadow-sm p-6 backdrop-blur-sm">
         {/* Avatar: lingkaran dengan ikon orang */}
         <div className="flex justify-center">
           <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#4a4e75] text-white">
