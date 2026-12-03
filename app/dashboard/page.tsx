@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import TopBar from "../components/TopBar";
+import KonfirmasiDialog from "../components/KonfirmasiDialog";
 import {
   bacaNotifikasi,
   simpanNotifikasi,
@@ -53,9 +54,9 @@ function formatTanggal(t: string) {
   return `${hari}/${bulan}/${tahun}`;
 }
 
-// Gaya input yang dipakai berulang di form
+// Gaya input yang dipakai berulang di form (ada garis tepi supaya terlihat di latar putih)
 const gayaInput =
-  "w-full rounded-md bg-white px-2 py-1 text-xs text-black outline-none";
+  "w-full rounded-md border border-gray-300 bg-white px-2 py-1 text-xs text-black outline-none focus:border-[#1e2a78]";
 
 export default function DashboardPage() {
   // Daftar notifikasi di tabel kiri
@@ -67,6 +68,9 @@ export default function DashboardPage() {
   const [tanggal, setTanggal] = useState("");
   const [status, setStatus] = useState<Status>("Berlaku");
   const [pesan, setPesan] = useState(""); // pesan kalau form belum lengkap
+
+  // id notifikasi yang sedang akan dihapus (null = tidak ada yang menunggu konfirmasi)
+  const [idHapus, setIdHapus] = useState<number | null>(null);
 
   // Saat halaman pertama dibuka: kalau sudah ada data tersimpan, pakai itu.
   // useEffect dengan [] = dijalankan sekali, setelah halaman tampil di browser.
@@ -102,7 +106,7 @@ export default function DashboardPage() {
     setPesan("");
   };
 
-  // Hapus satu notifikasi berdasarkan id
+  // Hapus satu notifikasi berdasarkan id (dipanggil SETELAH pengguna menyetujui dialog)
   const hapus = (id: number) => {
     perbarui(notifikasi.filter((n) => n.id !== id));
   };
@@ -122,23 +126,23 @@ export default function DashboardPage() {
     <main className="min-w-0 flex-1 p-4">
       <TopBar judul="Dashboard" />
 
-      {/* KARTU STATISTIK */}
+      {/* KARTU STATISTIK (border + shadow supaya terlihat di latar putih) */}
       <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {statistik.map((s) => (
-          <div key={s.judul} className="rounded-3xl bg-white p-3">
+          <div
+            key={s.judul}
+            className="rounded-3xl border border-gray-200 bg-white p-3 shadow-sm"
+          >
             <p className="text-xs text-black">{s.judul}</p>
             <p className="mt-3 text-right text-sm text-black">{s.jumlah}</p>
           </div>
         ))}
       </div>
 
-      {/* DUA PANEL BERSEBELAHAN.
-          xl:grid-cols-[1fr_20rem] = di layar besar: kiri selebar sisa ruang (1fr),
-          kanan tetap 20rem. Di layar kecil otomatis tersusun atas-bawah.
-          items-start = tinggi tiap panel mengikuti isinya sendiri. */}
+      {/* DUA PANEL BERSEBELAHAN: kiri tabel, kanan form (di layar besar) */}
       <div className="mt-4 grid items-start gap-4 xl:grid-cols-[1fr_20rem]">
         {/* PANEL KIRI: TABEL NOTIFIKASI */}
-        <section className="min-w-0 rounded-3xl bg-white/60 p-4 backdrop-blur-sm">
+        <section className="min-w-0 rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
           <h2 className="text-lg text-black">Notifikasi</h2>
 
           {/* Header tabel */}
@@ -164,7 +168,7 @@ export default function DashboardPage() {
             {notifikasi.map((n, i) => (
               <div
                 key={n.id}
-                className={`${kolom} border-b border-white py-3 text-xs text-black`}
+                className={`${kolom} border-b border-gray-200 py-3 text-xs text-black`}
               >
                 {/* Nomor dihitung otomatis: yang paling atas = nomor terbesar */}
                 <span>{notifikasi.length - i}</span>
@@ -180,7 +184,7 @@ export default function DashboardPage() {
                   </span>
                 </span>
 
-                {/* Ikon aksi: edit (belum ada fungsi) dan hapus (sudah jalan) */}
+                {/* Ikon aksi: edit (belum ada fungsi) dan hapus (minta konfirmasi dulu) */}
                 <span className="flex justify-center gap-2">
                   <button aria-label="Edit">
                     <svg
@@ -196,7 +200,8 @@ export default function DashboardPage() {
                       <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
                     </svg>
                   </button>
-                  <button aria-label="Hapus" onClick={() => hapus(n.id)}>
+                  {/* Klik tempat sampah HANYA mencatat id, dialog konfirmasi yang muncul */}
+                  <button aria-label="Hapus" onClick={() => setIdHapus(n.id)}>
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -218,15 +223,13 @@ export default function DashboardPage() {
         </section>
 
         {/* PANEL KANAN: BUAT NOTIFIKASI (isian berderet ke bawah) */}
-        <section className="rounded-3xl bg-white/60 p-4 backdrop-blur-sm">
+        <section className="rounded-3xl border border-gray-200 bg-white p-4 shadow-sm">
           <h2 className="text-lg text-black">Buat Notifikasi</h2>
 
-          {/* Judul panel berbentuk bar, sama seperti header tabel */}
           <div className="mt-1 rounded-full bg-[#4a4e75] px-4 py-2 text-xs text-white">
             Isi data peraturan
           </div>
 
-          {/* space-y-3 = jarak antar isian */}
           <div className="mt-3 space-y-3 px-1">
             <div>
               <label htmlFor="judul" className="mb-1 block text-xs text-black">
@@ -236,7 +239,7 @@ export default function DashboardPage() {
                 id="judul"
                 type="text"
                 value={judul}
-                onChange={(e) => setJudul(e.target.value)} // simpan tiap huruf yang diketik
+                onChange={(e) => setJudul(e.target.value)}
                 placeholder="Judul peraturan"
                 className={gayaInput}
               />
@@ -297,13 +300,11 @@ export default function DashboardPage() {
             {/* Pesan kesalahan, hanya muncul kalau form belum lengkap */}
             {pesan && <p className="text-xs text-red-700">{pesan}</p>}
 
-            {/* Dua tombol berdampingan. flex + gap-2 = sejajar dengan jarak,
-                flex-1 = masing-masing selebar sama */}
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={kosongkanForm}
-                className="flex-1 rounded-full bg-white py-2 text-xs text-black hover:bg-gray-200"
+                className="flex-1 rounded-full border border-gray-300 bg-white py-2 text-xs text-black hover:bg-gray-100"
               >
                 Hapus
               </button>
@@ -318,6 +319,19 @@ export default function DashboardPage() {
           </div>
         </section>
       </div>
+
+      {/* Dialog konfirmasi hapus: muncul kalau idHapus berisi angka */}
+      <KonfirmasiDialog
+        terbuka={idHapus !== null}
+        judul="Apakah Anda yakin ingin menghapus?"
+        pesan="Notifikasi yang dihapus tidak bisa dikembalikan."
+        teksYa="Ya, hapus"
+        onYa={() => {
+          if (idHapus !== null) hapus(idHapus); // hapus beneran
+          setIdHapus(null); // tutup dialog
+        }}
+        onBatal={() => setIdHapus(null)}
+      />
     </main>
   );
 }
