@@ -1,7 +1,5 @@
--- Jalankan SEKALI setelah mapena.sql
 USE mapena;
 
--- Tambah jenis 'diubah' untuk perubahan isi peraturan
 ALTER TABLE notifikasi
   MODIFY jenis ENUM('ditambahkan','diubah','dicabut','diganti') NOT NULL;
 
