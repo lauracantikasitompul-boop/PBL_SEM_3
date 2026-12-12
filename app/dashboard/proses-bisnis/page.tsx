@@ -1,6 +1,6 @@
 import TopBar from "../../components/TopBar";
-import PenjelajahBerkas from "../../components/penjelajahberkas";
-import { dataJenis } from "../../lib/Kategori";
+import PenjelajahBerkas from "../../components/PenjelajahBerkas";
+import { dataJenis } from "../../lib/kategori";
 
 const jenis = "kebijakan-eksternal"; // sama dengan nama folder ini
 
