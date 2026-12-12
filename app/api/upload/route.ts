@@ -1,7 +1,4 @@
 import { db } from "@/app/lib/db";
-import { mkdir, writeFile, unlink } from "fs/promises";
-import { randomUUID } from "crypto";
-import path from "path";
 
 export async function POST(request: Request) {
   const form = await request.formData();
@@ -18,11 +15,8 @@ export async function POST(request: Request) {
     return Response.json({ pesan: "File harus PDF, maksimal 10 MB" }, { status: 400 });
   }
 
-  // Simpan file ke public/uploads dengan nama unik
-  const folder = path.join(process.cwd(), "public", "uploads");
-  const namaSimpan = `${randomUUID()}.pdf`;
-  await mkdir(folder, { recursive: true });
-  await writeFile(path.join(folder, namaSimpan), Buffer.from(await file.arrayBuffer()));
+  // Isi PDF disimpan langsung di database
+  const isi = Buffer.from(await file.arrayBuffer());
 
   const conn = await db.getConnection();
   try {
@@ -32,15 +26,18 @@ export async function POST(request: Request) {
       "INSERT INTO peraturan (nomor, judul, tanggal_ditetapkan, kategori_id, admin_id) VALUES (?, ?, ?, ?, 1)",
       [nomor, judul, tanggal, kategori]
     );
+    const [dokumen]: any = await conn.query(
+      "INSERT INTO dokumen_peraturan (peraturan_id, nama_file, path_file, isi_file) VALUES (?, ?, '', ?)",
+      [hasil.insertId, file.name, isi]
+    );
     await conn.query(
-      "INSERT INTO dokumen_peraturan (peraturan_id, nama_file, path_file) VALUES (?, ?, ?)",
-      [hasil.insertId, file.name, `/uploads/${namaSimpan}`]
+      "UPDATE dokumen_peraturan SET path_file = CONCAT('/api/dokumen/', id) WHERE id = ?",
+      [dokumen.insertId]
     );
     await conn.commit();
     return Response.json({ pesan: "Peraturan berhasil disimpan" });
   } catch (error: any) {
     await conn.rollback();
-    await unlink(path.join(folder, namaSimpan));
     const pesan = error.code === "ER_DUP_ENTRY" ? "Nomor peraturan sudah ada" : "Gagal menyimpan";
     console.error(error);
     return Response.json({ pesan }, { status: 500 });
