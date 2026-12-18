@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import KonfirmasiDialog from "./KonfirmasiDialog";
-import { buatSlug, type Kategori } from "../lib/Kategori";
+import { buatSlug, type Kategori } from "../lib/kategori";
 
 // Satu item di penjelajah: bisa berupa folder, bisa berupa dokumen.
 // Semua item disimpan dalam SATU daftar datar; hubungan "folder di dalam folder"
