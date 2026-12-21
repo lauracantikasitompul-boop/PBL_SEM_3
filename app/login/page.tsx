@@ -12,13 +12,35 @@ export default function LoginPage() {
   // Menyimpan isi input username & password selagi diketik
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  // Pesan kesalahan dari server, dan penanda sedang memproses login
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   // Dijalankan saat tombol Log In ditekan
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault(); // cegah reload bawaan form
-    // SEMENTARA: semua login langsung masuk dashboard.
-    // TODO: nanti diganti cek username/password beneran.
-    router.push("/dashboard");
+    setError("");
+    setLoading(true);
+
+    try {
+      // Kirim username & password ke API untuk dicek di database
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        router.push("/dashboard"); // login benar -> masuk dashboard
+      } else {
+        setError(data.pesan); // login salah -> tampilkan pesannya
+      }
+    } catch {
+      setError("Gagal menghubungi server");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -81,7 +103,7 @@ export default function LoginPage() {
 
             {/* FORM: onSubmit memanggil handleSubmit */}
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              {/* Input username */}
+              {/* Input username: maksimal 20 karakter */}
               <div>
                 <label htmlFor="username" className="text-[10px] text-white">
                   Username
@@ -91,12 +113,13 @@ export default function LoginPage() {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)} // update state tiap ketik
+                  maxLength={20}
                   required
                   className="w-full bg-white px-3 py-2 text-sm text-black outline-none"
                 />
               </div>
 
-              {/* Input password: type="password" menyembunyikan huruf */}
+              {/* Input password: hanya angka, maksimal 8 digit */}
               <div>
                 <label htmlFor="password" className="text-[10px] text-white">
                   Password
@@ -104,19 +127,30 @@ export default function LoginPage() {
                 <input
                   id="password"
                   type="password"
+                  inputMode="numeric"
+                  maxLength={8}
+                  pattern="[0-9]{1,8}"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) =>
+                    setPassword(e.target.value.replace(/\D/g, ""))
+                  } // buang karakter selain angka
                   required
                   className="w-full bg-white px-3 py-2 text-sm text-black outline-none"
                 />
               </div>
 
+              {/* Pesan error dari server (tampil kalau login gagal) */}
+              {error && (
+                <p className="text-center text-[10px] text-red-200">{error}</p>
+              )}
+
               {/* Tombol Log In */}
               <button
                 type="submit"
-                className="w-full rounded-full bg-white py-2 text-xs text-black hover:bg-gray-200"
+                disabled={loading}
+                className="w-full rounded-full bg-white py-2 text-xs text-black hover:bg-gray-200 disabled:opacity-60"
               >
-                Log In
+                {loading ? "Memproses..." : "Log In"}
               </button>
             </form>
           </div>

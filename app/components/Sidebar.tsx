@@ -1,8 +1,8 @@
-"use client"; // Wajib: pakai usePathname (hook yang jalan di browser)
+"use client"; // Wajib: pakai usePathname dan useRouter (hook yang jalan di browser)
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 // Daftar menu sidebar. Mau tambah menu? Cukup tambah satu baris di sini.
 const menu = [
@@ -16,6 +16,14 @@ const menu = [
 export default function Sidebar() {
   // pathname = alamat halaman yang sedang dibuka, untuk menandai menu aktif
   const pathname = usePathname();
+  const router = useRouter(); // untuk pindah halaman lewat kode
+
+  // BARU: Logout = hapus sesi di server, lalu kembali ke halaman login
+  const keluar = async () => {
+    await fetch("/api/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh(); // muat ulang data server supaya status sesi terbaca
+  };
 
   return (
     // bg-[#1e2a78] = warna navy
@@ -53,14 +61,15 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Tombol Logout di bawah, garis putih tipis di atasnya */}
+      {/* Tombol Logout di bawah. BARU: tombol (bukan Link) yang memanggil keluar() */}
       <div className="border-t border-white/30 py-4 text-center">
-        <Link
-          href="/login" // logout = kembali ke halaman Login
+        <button
+          type="button"
+          onClick={keluar}
           className="rounded-xl bg-white px-8 py-1.5 text-lg text-[#1e2a78] hover:bg-gray-200"
         >
           Logout
-        </Link>
+        </button>
       </div>
     </aside>
   );
