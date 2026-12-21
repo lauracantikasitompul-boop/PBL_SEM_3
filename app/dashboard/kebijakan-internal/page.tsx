@@ -2,7 +2,7 @@ import TopBar from "../../components/TopBar";
 import PenjelajahBerkas from "../../components/PenjelajahBerkas";
 import { dataJenis } from "../../lib/kategori";
 
-const jenis = "kebijakan-eksternal"; // sama dengan nama folder ini
+const jenis = "kebijakan-internal"; // sama dengan nama folder ini
 
 export default function KebijakanEksternalPage() {
   const info = dataJenis[jenis];
