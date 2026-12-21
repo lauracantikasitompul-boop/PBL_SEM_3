@@ -6,7 +6,7 @@ export async function GET(
 ) {
   const { id } = await params;
   const [rows]: any = await db.query(
-    "SELECT nama_file, isi_file FROM dokumen_peraturan WHERE id = ?",
+    "SELECT nama_file, isi_file FROM dokumen_peraturan WHERE id_dokumen = ?",
     [id]
   );
   const dokumen = rows[0];
