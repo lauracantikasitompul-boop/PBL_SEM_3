@@ -4,34 +4,38 @@ export async function POST(request: Request) {
   const form = await request.formData();
   const nomor = String(form.get("nomor") ?? "").trim();
   const judul = String(form.get("judul") ?? "").trim();
-  const tanggal = String(form.get("tanggal") ?? "");
+  const terbit = String(form.get("tanggal") ?? "");
+  // Tanggal berlaku boleh kosong; kalau kosong dianggap sama dengan tanggal terbit
+  const berlaku = String(form.get("tanggal_berlaku") ?? "") || terbit;
   const kategori = Number(form.get("kategori"));
   const file = form.get("file");
 
-  if (!nomor || !judul || !tanggal || !kategori || !(file instanceof File)) {
+  if (!nomor || !judul || !terbit || !kategori || !(file instanceof File)) {
     return Response.json({ pesan: "Semua kolom wajib diisi" }, { status: 400 });
   }
   if (file.type !== "application/pdf" || file.size > 10 * 1024 * 1024) {
     return Response.json({ pesan: "File harus PDF, maksimal 10 MB" }, { status: 400 });
   }
 
-  // Isi PDF disimpan langsung di database
+  // Isi PDF disimpan langsung di database (kolom isi_file)
   const isi = Buffer.from(await file.arrayBuffer());
 
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
-    // admin_id sementara 1, sampai fitur login dibuat
+    // id_admin sementara 1, sampai sesi login dibuat
     const [hasil]: any = await conn.query(
-      "INSERT INTO peraturan (nomor, judul, tanggal_ditetapkan, kategori_id, admin_id) VALUES (?, ?, ?, ?, 1)",
-      [nomor, judul, tanggal, kategori]
+      `INSERT INTO peraturan
+         (nomor_peraturan, judul, tanggal_terbit, tanggal_berlaku, id_kategori, id_admin)
+       VALUES (?, ?, ?, ?, ?, 1)`,
+      [nomor, judul, terbit, berlaku, kategori]
     );
     const [dokumen]: any = await conn.query(
-      "INSERT INTO dokumen_peraturan (peraturan_id, nama_file, path_file, isi_file) VALUES (?, ?, '', ?)",
+      "INSERT INTO dokumen_peraturan (id_peraturan, nama_file, path, isi_file) VALUES (?, ?, '', ?)",
       [hasil.insertId, file.name, isi]
     );
     await conn.query(
-      "UPDATE dokumen_peraturan SET path_file = CONCAT('/api/dokumen/', id) WHERE id = ?",
+      "UPDATE dokumen_peraturan SET path = CONCAT('/api/dokumen/', id_dokumen) WHERE id_dokumen = ?",
       [dokumen.insertId]
     );
     await conn.commit();
