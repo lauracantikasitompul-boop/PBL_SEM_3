@@ -1,5 +1,7 @@
 import { db } from "@/app/lib/db";
 import bcrypt from "bcryptjs";
+import { cookies } from "next/headers";
+import { buatToken, NAMA_COOKIE, MASA_BERLAKU } from "@/app/lib/sesi";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
@@ -38,6 +40,16 @@ export async function POST(request: Request) {
       { status: 401 },
     );
   }
+
+  // Login benar -> buat cookie sesi supaya dashboard mau dibuka
+  const toko = await cookies();
+  toko.set(NAMA_COOKIE, buatToken(username), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    maxAge: MASA_BERLAKU,
+    path: "/",
+  });
 
   return Response.json({ pesan: "Login berhasil", nama: akun.nama });
 }
